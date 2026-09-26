@@ -1,0 +1,81 @@
+/* NOX tokens — void + crimson. Locked before first paint. */
+:root {
+  --void: #050505;
+  --ink-0: #0a0a0b;
+  --ink-1: #111113;
+  --ink-2: #1a1a1d;
+  --ink-3: #242428;
+  --line: #2a2a2f;
+  --line-soft: #1e1e22;
+
+  --bone: #f2efe9;
+  --milk: #e4e0d8;
+  --ash: #a8a49c;
+  --dim: #827e76;
+
+  --crimson: #ff2d4a;
+  --crimson-deep: #c41230;
+  --crimson-soft: rgba(255, 45, 74, 0.14);
+  --crimson-line: rgba(255, 45, 74, 0.35);
+
+  --amber: #e8a83a;
+  --mint: #3dd68c;
+  --sky: #5eb0ff;
+
+  --font-display: "Fraunces", "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-body: "IBM Plex Sans", system-ui, sans-serif;
+
+  --r-1: 8px;
+  --r-2: 14px;
+  --r-3: 20px;
+  --r-4: 28px;
+  --r-pill: 999px;
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+
+  --row: 32px;
+  --pad: 12px;
+  --font-ui: 13px;
+  --font-mono-ui: 12px;
+
+  /* motion — compositor-only (transform/opacity), spring curves */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-micro: 120ms;
+  --dur: 180ms;
+  --dur-base: 220ms;
+  --dur-panel: 280ms;
+  --dur-slow: 320ms;
+
+  --z-drawer: 40;
+  --z-toast: 60;
+}
+
+[data-density="comfortable"] {
+  --row: 40px;
+  --pad: 18px;
+  --font-ui: 14px;
+  --font-mono-ui: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-micro: 0ms;
+    --dur: 0ms;
+    --dur-base: 0ms;
+    --dur-panel: 0ms;
+    --dur-slow: 0ms;
+    --ease-spring: linear;
+    --ease-spring-out: linear;
+    --ease-out: linear;
+    --ease-in-out: linear;
+  }
+}

@@ -1,0 +1,334 @@
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--void);
+  color: var(--milk);
+  font-family: var(--font-body);
+  font-size: var(--font-ui);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+:focus-visible {
+  outline: 1px solid var(--crimson);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--crimson-soft);
+}
+
+/* enter animations — opacity + transform only */
+@keyframes nox-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes nox-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nox-pop {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+/* anchored popups (left/right edge, not center) — no X offset */
+@keyframes nox-pop-local {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes nox-slide-l {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes nox-slide-r {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes nox-ring {
+  0% {
+    transform: scale(0.65);
+    opacity: 0.95;
+  }
+  70% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+::selection {
+  background: var(--crimson-soft);
+  color: var(--bone);
+}
+
+/* --- app shell --- */
+.app {
+  display: grid;
+  grid-template-rows: 44px 1fr auto;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app-body {
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panel-left {
+  width: 200px;
+  flex-shrink: 0;
+  animation: nox-slide-l var(--dur-panel) var(--ease-spring) both;
+}
+
+.panel-center {
+  flex: 1;
+  min-width: 0;
+}
+
+.panel-right {
+  width: 300px;
+  flex-shrink: 0;
+  animation: nox-slide-r var(--dur-panel) var(--ease-spring) both;
+}
+
+@media (max-width: 1100px) {
+  .panel-right {
+    display: none;
+  }
+  .panel-left {
+    width: 170px;
+  }
+}
+
+@media (max-width: 760px) {
+  .panel-left {
+    display: none;
+  }
+}
+
+/* --- shared chrome --- */
+.panel {
+  background: var(--ink-0);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.topbar,
+.panel-left,
+.panel-right {
+  background: var(--void);
+}
+
+.panel-left {
+  border: 0;
+  border-right: 1px solid var(--line-soft);
+}
+
+.panel-right {
+  border: 0;
+  border-left: 1px solid var(--line-soft);
+}
+
+.topbar {
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.composer {
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.quota {
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.panel-center {
+  background: var(--void);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  height: 36px;
+  padding: 0 var(--sp-3);
+  border-bottom: 1px solid var(--line-soft);
+  flex-shrink: 0;
+}
+
+.panel-title {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--dim);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--font-mono-ui);
+}
+
+.hairline {
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+  margin: 0;
+}
+
+/* scrollbars: hairline, almost invisible until hover */
+.scroll {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scroll::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scroll::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 99px;
+}
+
+.scroll:hover::-webkit-scrollbar-thumb {
+  background: rgba(139, 135, 128, 0.4);
+}
+
+.scroll::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* session tabs + other overflow scrollers */
+.sess-tabs__scroll,
+.side-pane,
+.chat {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.sess-tabs__scroll::-webkit-scrollbar,
+.side-pane::-webkit-scrollbar,
+.chat::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.sess-tabs__scroll::-webkit-scrollbar-track,
+.side-pane::-webkit-scrollbar-track,
+.chat::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sess-tabs__scroll::-webkit-scrollbar-thumb,
+.side-pane::-webkit-scrollbar-thumb,
+.chat::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 99px;
+}
+
+.sess-tabs__scroll:hover::-webkit-scrollbar-thumb,
+.side-pane:hover::-webkit-scrollbar-thumb,
+.chat:hover::-webkit-scrollbar-thumb {
+  background: rgba(139, 135, 128, 0.4);
+}
+
+/* reduced motion kill-switch for animated bits */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
