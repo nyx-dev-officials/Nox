@@ -7,10 +7,13 @@
  * Workaround: pack into a no-space output dir, then copy artifacts to release/.
  */
 import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const release = path.join(root, "release");
@@ -68,6 +71,38 @@ if (!setups.length) {
   console.error("No setup exe produced");
   process.exit(1);
 }
+
+// ASAR gate: the shipped app must be a real archive containing the renderer
+// bundle + main process, not a loose directory that silently bloats the
+// installer or breaks path resolution at runtime.
+const asarPath = path.join(release, "win-unpacked", "resources", "app.asar");
+if (!fs.existsSync(asarPath)) {
+  console.error(`ASAR missing: ${asarPath}`);
+  process.exit(1);
+}
+const required = ["/dist/index.html", "/electron/main.cjs", "/electron/preload.cjs", "/electron/runtime.cjs"];
+try {
+  const { listPackage } = require("@electron/asar");
+  // asar lists entries with the host separator — normalize before comparing.
+  const listing = new Set(listPackage(asarPath).map((entry) => entry.replace(/\\/g, "/")));
+  const missing = required.filter((entry) => !listing.has(entry));
+  if (missing.length) {
+    console.error(`ASAR incomplete, missing: ${missing.join(", ")}`);
+    process.exit(1);
+  }
+  const strays = [...listing].filter((entry) => entry.startsWith("/node_modules/"));
+  if (strays.length) {
+    console.error(`ASAR ships ${strays.length} node_modules entries — dead weight, drop them from build.files`);
+    process.exit(1);
+  }
+  console.log(
+    `ASAR OK: ${path.relative(release, asarPath)} (${(fs.statSync(asarPath).size / 1024 / 1024).toFixed(1)} MB, ${listing.size} entries)`,
+  );
+} catch (err) {
+  console.error(`ASAR verification failed: ${err && err.message}`);
+  process.exit(1);
+}
+
 for (const f of setups) {
   const st = fs.statSync(path.join(release, f));
   console.log(`SETUP: release/${f} (${(st.size / 1024 / 1024).toFixed(1)} MB)`);
