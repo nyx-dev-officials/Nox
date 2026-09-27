@@ -52,5 +52,7 @@ export async function getAppInfo(): Promise<NoxAppInfo> {
     node: "—",
     platform: typeof navigator !== "undefined" ? navigator.platform : "web",
     packed: false,
+    protocol: "nox://",
+    paths: { log: "—", logs: "—", netLog: "—", crashDumps: "—", asar: "—" },
   };
 }

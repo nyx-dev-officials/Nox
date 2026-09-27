@@ -10,6 +10,7 @@ const { ipcMain, dialog, shell } = require("electron");
 const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
+const { isTrustedIpcEvent } = require("./policy.cjs");
 
 /* ------------------------------ helpers --------------------------- */
 
@@ -1354,12 +1355,25 @@ async function fetchCatalog(req) {
 function registerIpc({ getWin }) {
   getWindow = getWin;
 
-  ipcMain.handle("nox:chat:run", (_e, req) => runChat(req));
-  ipcMain.handle("nox:chat:abort", (_e, runId) => {
+  // Every handler is gated on the sender being our own renderer document —
+  // a stray webview/frame must not be able to drive the filesystem, sessions,
+  // or provider keys (opencode gates its permissions the same way).
+  const handle = (channel, fn) => {
+    ipcMain.handle(channel, (event, ...args) => {
+      if (!isTrustedIpcEvent(event, getWindow())) {
+        logLine("WARN", "ipc", `blocked ${channel} from untrusted sender`);
+        throw new Error("untrusted ipc sender");
+      }
+      return fn(event, ...args);
+    });
+  };
+
+  handle("nox:chat:run", (_e, req) => runChat(req));
+  handle("nox:chat:abort", (_e, runId) => {
     controllers.get(runId)?.abort();
     return true;
   });
-  ipcMain.handle("nox:chat:respond", (_e, { id, allow, always }) => {
+  handle("nox:chat:respond", (_e, { id, allow, always }) => {
     const resolve = pendingPermissions.get(id);
     if (resolve) {
       pendingPermissions.delete(id);
@@ -1368,10 +1382,10 @@ function registerIpc({ getWin }) {
     return true;
   });
 
-  ipcMain.handle("nox:models:catalog", (_e, req) => fetchCatalog(req));
+  handle("nox:models:catalog", (_e, req) => fetchCatalog(req));
 
   /* workspace filesystem (Files / Search / Changes panes) */
-  ipcMain.handle("nox:fs:tree", (_e, root) => {
+  handle("nox:fs:tree", (_e, root) => {
     try {
       const abs = path.resolve(expandHome(String(root || ".")));
       const res = walkTree(abs);
@@ -1386,7 +1400,7 @@ function registerIpc({ getWin }) {
       return { nodes: [], truncated: false };
     }
   });
-  ipcMain.handle("nox:fs:search", (_e, { root, query }) => {
+  handle("nox:fs:search", (_e, { root, query }) => {
     try {
       const abs = path.resolve(expandHome(String(root || ".")));
       const hits = searchFiles(abs, abs, query, 200);
@@ -1397,7 +1411,7 @@ function registerIpc({ getWin }) {
       return [];
     }
   });
-  ipcMain.handle("nox:fs:changes", (_e, root) => {
+  handle("nox:fs:changes", (_e, root) => {
     try {
       const abs = path.resolve(expandHome(String(root || ".")));
       return gitStatus(abs).then((res) => {
@@ -1416,17 +1430,17 @@ function registerIpc({ getWin }) {
     }
   });
 
-  ipcMain.handle("nox:sessions:list", () => sessionsList());
-  ipcMain.handle("nox:sessions:load", sessionsLoad);
-  ipcMain.handle("nox:sessions:save", sessionsSave);
-  ipcMain.handle("nox:sessions:delete", sessionsDelete);
-  ipcMain.handle("nox:sessions:rename", sessionsRename);
+  handle("nox:sessions:list", () => sessionsList());
+  handle("nox:sessions:load", sessionsLoad);
+  handle("nox:sessions:save", sessionsSave);
+  handle("nox:sessions:delete", sessionsDelete);
+  handle("nox:sessions:rename", sessionsRename);
 
-  ipcMain.handle("nox:log:write", (_e, { level, area, detail }) => {
+  handle("nox:log:write", (_e, { level, area, detail }) => {
     logLine(String(level || "INFO").toUpperCase(), String(area || "app"), String(detail ?? ""));
     return true;
   });
-  ipcMain.handle("nox:log:read", () => {
+  handle("nox:log:read", () => {
     try {
       const file = logPath();
       if (!fs.existsSync(file)) return "";
@@ -1441,7 +1455,7 @@ function registerIpc({ getWin }) {
       return "";
     }
   });
-  ipcMain.handle("nox:log:clear", () => {
+  handle("nox:log:clear", () => {
     try {
       fs.writeFileSync(logPath(), "", "utf8");
     } catch {
@@ -1450,7 +1464,7 @@ function registerIpc({ getWin }) {
     return true;
   });
 
-  ipcMain.handle("nox:pick:folder", async () => {
+  handle("nox:pick:folder", async () => {
     const win = getWindow();
     const res = await dialog.showOpenDialog(win ?? undefined, {
       properties: ["openDirectory", "createDirectory"],
