@@ -484,6 +484,20 @@ export function Settings({
                 </p>
                 <p className="settings__label">Brand</p>
                 <p className="settings__mono mono">NOX — free-model agentic coding desk</p>
+                {info ? (
+                  <>
+                    <p className="settings__label" style={{ marginTop: 14 }}>
+                      Diagnostics
+                    </p>
+                    <p className="settings__mono mono">
+                      {`app bundle   ${info.paths.asar}
+log          ${info.paths.log}
+net log      ${info.paths.netLog || "starting…"}
+crash dumps  ${info.paths.crashDumps}
+deep links   ${info.protocol}`}
+                    </p>
+                  </>
+                ) : null}
                 <div className="settings__row" style={{ marginTop: 16 }}>
                   <button
                     type="button"
