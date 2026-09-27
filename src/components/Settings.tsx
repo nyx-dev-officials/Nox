@@ -8,6 +8,8 @@ import {
   resetConfig,
 } from "../config/store";
 import type { ModelChip } from "../data/mock";
+import { SETTINGS_SECTIONS } from "../lib/settings-sections";
+import type { SettingsSection } from "../lib/settings-sections";
 
 interface Props {
   open: boolean;
@@ -29,22 +31,7 @@ interface Props {
   onSection: (s: SettingsSection) => void;
 }
 
-export type SettingsSection =
-  | "general"
-  | "models"
-  | "providers"
-  | "logs"
-  | "interface"
-  | "about";
-
-const SECTIONS: { id: SettingsSection; label: string; group: string }[] = [
-  { id: "general", label: "General", group: "Desktop" },
-  { id: "interface", label: "Interface", group: "Desktop" },
-  { id: "logs", label: "Logs", group: "Desktop" },
-  { id: "models", label: "Models", group: "Server" },
-  { id: "providers", label: "Providers", group: "Server" },
-  { id: "about", label: "About", group: "Server" },
-];
+export type { SettingsSection } from "../lib/settings-sections";
 
 export function Settings({
   open,
@@ -125,11 +112,11 @@ export function Settings({
   const navGroups = [
     {
       name: "Desktop",
-      items: SECTIONS.filter(
+      items: SETTINGS_SECTIONS.filter(
         (s) => s.group === "Desktop" && (s.id !== "logs" || desktop),
       ),
     },
-    { name: "Server", items: SECTIONS.filter((s) => s.group === "Server") },
+    { name: "Server", items: SETTINGS_SECTIONS.filter((s) => s.group === "Server") },
   ];
 
   return (

@@ -5,7 +5,8 @@ import { Home } from "./components/Home";
 import { QuotaBar } from "./components/QuotaBar";
 import { RightPanel } from "./components/RightPanel";
 import { Settings } from "./components/Settings";
-import type { SettingsSection } from "./components/Settings";
+import { SETTINGS_SECTION_IDS } from "./lib/settings-sections";
+import type { SettingsSection } from "./lib/settings-sections";
 import { Sidebar } from "./components/Sidebar";
 import { TopBar } from "./components/TopBar";
 import { useConfigUi } from "./hooks/useConfigUi";
@@ -17,6 +18,7 @@ import type {
   NoxCatalogRequest,
   NoxCatalogResult,
   NoxConfig,
+  NoxDeepLink,
 } from "./config/types";
 import {
   CURATED_GOOGLE,
@@ -194,6 +196,42 @@ export default function App() {
     document.addEventListener("pointerdown", onDown);
     return () => document.removeEventListener("pointerdown", onDown);
   }, [sessMenu]);
+
+  // `nox://` deep links: nox://new, nox://desk, nox://settings[/section],
+  // nox://project?path=… (subscribe first, then drain what queued pre-mount).
+  useEffect(() => {
+    if (!real) return;
+    const handle = (link: NoxDeepLink) => {
+      const section = link.params.section;
+      if (section && SETTINGS_SECTION_IDS.includes(section as SettingsSection)) {
+        setSettingsSection(section as SettingsSection);
+      }
+      switch (link.action) {
+        case "new":
+          session.newSession();
+          setView("desk");
+          break;
+        case "desk":
+          setView("desk");
+          break;
+        case "home":
+          setView("home");
+          break;
+        case "settings":
+          setSettingsOpen(true);
+          break;
+        case "project":
+          if (link.params.path) void patchWorkspace({ path: link.params.path });
+          setView("desk");
+          break;
+        default:
+          break;
+      }
+    };
+    const off = window.nox?.onDeepLink(handle);
+    void window.nox?.consumeDeepLinks().then((links) => links.forEach(handle));
+    return () => off?.();
+  }, [real, session, patchWorkspace]);
 
   const leftOpen = config.ui.leftOpen;
   const rightOpen = config.ui.rightOpen;

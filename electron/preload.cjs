@@ -7,6 +7,15 @@ contextBridge.exposeInMainWorld("nox", {
   resetConfig: () => ipcRenderer.invoke("nox:config:reset"),
   getConfigPath: () => ipcRenderer.invoke("nox:config:path"),
   getAppInfo: () => ipcRenderer.invoke("nox:app:info"),
+  relaunch: () => ipcRenderer.invoke("nox:app:relaunch"),
+
+  // deep links (nox://new, nox://settings, ...)
+  consumeDeepLinks: () => ipcRenderer.invoke("nox:deep-link:consume"),
+  onDeepLink: (cb) => {
+    const listener = (_e, link) => cb(link);
+    ipcRenderer.on("nox:deep-link", listener);
+    return () => ipcRenderer.removeListener("nox:deep-link", listener);
+  },
 
   // real chat (desktop only)
   chatRun: (req) => ipcRenderer.invoke("nox:chat:run", req),

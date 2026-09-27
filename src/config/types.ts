@@ -40,6 +40,23 @@ export interface NoxAppInfo {
   node: string;
   platform: string;
   packed: boolean;
+  /** Custom scheme registered by the installer, e.g. `nox://`. */
+  protocol: string;
+  /** On-disk locations surfaced for support: log, logs dir, net log, crash dumps, asar. */
+  paths: {
+    log: string;
+    logs: string;
+    netLog: string;
+    crashDumps: string;
+    asar: string;
+  };
+}
+
+/** Parsed `nox://` deep link. */
+export interface NoxDeepLink {
+  action: string;
+  params: Record<string, string>;
+  url: string;
 }
 
 /* --------------------------- real chat (desktop) ------------------- */
@@ -153,6 +170,12 @@ export interface NoxBridge {
   resetConfig(): Promise<NoxConfig>;
   getConfigPath(): Promise<string>;
   getAppInfo(): Promise<NoxAppInfo>;
+  /** Restart the app (relaunch + exit) — used by the hang/crash recovery path. */
+  relaunch(): Promise<boolean>;
+  /** Drain deep links that arrived before the renderer subscribed. */
+  consumeDeepLinks(): Promise<NoxDeepLink[]>;
+  /** Live `nox://` links; returns an unsubscribe fn. */
+  onDeepLink(cb: (link: NoxDeepLink) => void): () => void;
 
   chatRun(req: NoxChatRequest): Promise<NoxChatRunResult>;
   chatAbort(runId: string): Promise<boolean>;
